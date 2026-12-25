@@ -79,8 +79,12 @@ footer{padding:18px 28px 28px;text-align:center;color:var(--muted);font-size:12p
     }
     if (destination) {
       addLink(config.buttonLabel || "Continue", destination.href, true).target = "_blank";
-      status.textContent = "Redirecting in a moment. Use the links below if you want to stay on this site.";
-      timer = window.setTimeout(() => window.location.replace(destination.href), Math.max(0, Number(config.redirectDelayMs) || 0));
+      if (new URLSearchParams(window.location.search).get("preview") === "1") {
+        status.textContent = "Preview mode is on. The automatic redirect is paused.";
+      } else {
+        status.textContent = "Redirecting in a moment. Use the links below if you want to stay on this site.";
+        timer = window.setTimeout(() => window.location.replace(destination.href), Math.max(0, Number(config.redirectDelayMs) || 0));
+      }
     }
   } else if (config.mode === "message") {
     status.textContent = "";

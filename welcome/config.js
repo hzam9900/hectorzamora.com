@@ -2,7 +2,7 @@
 // The QR always points to https://hectorzamora.com/welcome; you do not need to replace it.
 window.WELCOME_CONFIG = {
   // Choose "redirect", "message", or "html".
-  mode: "redirect",
+  mode: "message",
 
   // Used in redirect mode. Change this URL whenever you want the QR to lead somewhere else.
   redirectUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=RDdQw4w9WgXcQ&start_radio=1",
@@ -12,7 +12,7 @@ window.WELCOME_CONFIG = {
   // Used by redirect and message modes.
   eyebrow: "WELCOME",
   title: "A quick surprise, then back to business.",
-  message: "Opening the video now. You can also stay and explore my services.",
+  message: "Take a moment to explore my services and how I help organizations prepare for disruption.",
 
   // Used by message mode for an optional button.
   buttonUrl: "",

@@ -13,6 +13,11 @@ document.addEventListener('DOMContentLoaded', () => {
       nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false');
     }));
   }
+
+  document.querySelectorAll('.profile-photo-frame img').forEach((image) => {
+    image.addEventListener('error', () => { image.hidden = true; }, { once: true });
+    if (image.complete && image.naturalWidth === 0) image.hidden = true;
+  });
   const form = document.querySelector('#contact-form');
   if (form) {
     form.addEventListener('submit', (event) => {

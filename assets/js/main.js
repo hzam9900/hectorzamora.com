@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const status = document.querySelector('#form-status');
       const es = document.documentElement.lang === 'es';
       if (!recipient || !recipient.includes('@')) {
-        status.textContent = es ? 'No se encuentra configurado el correo de destino. Use el enlace de correo directo.' : 'The destination email is not configured. Please use the direct email link.';
+        status.textContent = es ? 'El formulario de contacto no está disponible en este momento. Inténtelo más tarde.' : 'The enquiry form is not available right now. Please try again later.';
         return;
       }
       const data = new FormData(form);

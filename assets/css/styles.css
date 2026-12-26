@@ -334,7 +334,7 @@ body{background-color:#edf2ef;background-image:linear-gradient(rgba(10,50,62,.03
  .deliverable-card>p:not(.eyebrow):not(.deliverable-timing){font-size:16px;line-height:1.6}
  .deliverable-list li{font-size:16px;line-height:1.55}
  .deliverable-timing{font-size:14px}
- .delivery-context p{font-size:16px;line-height:1.6}
+ .delivery-context p,#deliverables .callout p,#deliverables .table-intro>p{font-size:16px;line-height:1.6}.stage-entry-note{font-size:15px;line-height:1.6}
  .process-list{grid-template-columns:1fr;gap:10px;margin-top:18px}
  .process-step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px 12px;padding:14px}
  .process-number{grid-row:1 / span 2;padding-top:2px}

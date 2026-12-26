@@ -269,3 +269,23 @@ body{background-color:#edf2ef;background-image:linear-gradient(rgba(10,50,62,.03
 .case-study-data-table tr:last-child td{border-bottom:1px solid #b7c7c0}
 /* Show the complete academic-background photo at its intrinsic proportions */
 .campus-photo img{height:auto!important;max-height:none!important;object-fit:unset!important;object-position:center!important}
+
+/* Mobile corrections for the atlas theme and accessible navigation. */
+@media(max-width:850px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:52px;padding-bottom:38px}
+  .hero-copy{max-width:100%;min-width:0}
+  .hero-visual{width:100%;max-width:none;min-width:0;height:clamp(250px,68vw,340px)}
+  .menu-toggle>span:not(.sr-only){background:#d4e2e0}
+}
+@media(max-width:580px){
+  .hero-grid{padding-top:38px;gap:24px}
+  .hero h1{font-size:clamp(42px,11.5vw,52px);max-width:13ch;overflow-wrap:normal}
+  .hero-visual{height:clamp(240px,78vw,320px)}
+  .hero-actions{align-items:stretch;flex-direction:column;gap:16px}
+  .hero-actions .button{width:100%}
+  .hero-actions .text-link{align-self:flex-start}
+  .hero-note{align-items:flex-start}
+  .hero-bottom{flex-wrap:wrap}
+  .project-stats{grid-template-columns:1fr;gap:16px}
+  .project-stats>div{align-items:flex-start;text-align:left}
+}

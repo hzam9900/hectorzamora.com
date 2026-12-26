@@ -4,14 +4,54 @@ document.addEventListener('DOMContentLoaded', () => {
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('#primary-nav');
   if (toggle && nav) {
+    const hiddenLabel = toggle.querySelector('.sr-only');
+    const isSpanish = document.documentElement.lang === 'es';
+    const mobileNav = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 850px)')
+      : null;
+    const isCompactNav = () => mobileNav ? mobileNav.matches : window.innerWidth <= 850;
+
+    const setMenuOpen = (open, returnFocus = false) => {
+      const shouldOpen = Boolean(open && isCompactNav());
+      toggle.setAttribute('aria-expanded', String(shouldOpen));
+      nav.classList.toggle('is-open', shouldOpen);
+      if (hiddenLabel) {
+        hiddenLabel.textContent = shouldOpen
+          ? (isSpanish ? 'Cerrar menú' : 'Close menu')
+          : (isSpanish ? 'Abrir menú' : 'Open menu');
+      }
+      if (!shouldOpen && returnFocus) toggle.focus();
+    };
+
+    setMenuOpen(false);
     toggle.addEventListener('click', () => {
-      const open = toggle.getAttribute('aria-expanded') === 'true';
-      toggle.setAttribute('aria-expanded', String(!open));
-      nav.classList.toggle('is-open', !open);
+      setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true');
     });
-    nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-      nav.classList.remove('is-open'); toggle.setAttribute('aria-expanded', 'false');
-    }));
+    nav.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setMenuOpen(false));
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false, true);
+      }
+    });
+    document.addEventListener('click', event => {
+      if (toggle.getAttribute('aria-expanded') === 'true'
+        && !nav.contains(event.target)
+        && !toggle.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    });
+    if (mobileNav) {
+      const handleViewportChange = event => {
+        if (!event.matches) setMenuOpen(false);
+      };
+      if (typeof mobileNav.addEventListener === 'function') {
+        mobileNav.addEventListener('change', handleViewportChange);
+      } else if (typeof mobileNav.addListener === 'function') {
+        mobileNav.addListener(handleViewportChange);
+      }
+    }
   }
 
   document.querySelectorAll('.profile-photo-frame img').forEach((image) => {

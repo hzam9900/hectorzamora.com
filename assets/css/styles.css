@@ -342,3 +342,42 @@ body{background-color:#edf2ef;background-image:linear-gradient(rgba(10,50,62,.03
  .process-step strong{font-size:17px}
  .process-step p{font-size:16px;line-height:1.55;margin-top:3px}
 }
+
+
+/* Keep the authored palette stable when a device requests automatic dark mode. */
+:root{color-scheme:only light}
+
+/* Device-aware navigation: compact menu below the layout's mobile breakpoint. */
+@media(max-width:850px){
+  .site-header{height:78px}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;flex:0 0 44px;min-width:44px;min-height:44px;padding:10px;background:transparent;border:0}
+  .menu-toggle>span:not(.sr-only){display:block;width:22px;height:2px;background:#d4e2e0}
+  .primary-nav{display:none;position:absolute;top:78px;left:0;right:0;z-index:51;max-height:calc(100vh - 78px);max-height:calc(100dvh - 78px);overflow-y:auto;overscroll-behavior:contain;padding:10px 17px 18px;background:#0a1d28;color:#f3f8f5;border-bottom:1px solid #28505a;box-shadow:0 16px 24px rgba(0,0,0,.24);flex-direction:column;align-items:stretch;gap:0}
+  .primary-nav.is-open{display:flex}
+  .primary-nav a{display:flex;align-items:center;min-height:48px;padding:11px 0;color:#d4e2e0;font-size:16px;line-height:1.4}
+  .primary-nav a:hover,.primary-nav a.active{color:#54d4c5}
+  .primary-nav a.active:after{display:none}
+  .primary-nav .language-link{align-self:flex-start;min-height:44px;margin-top:8px;padding:10px 12px;border:1px solid #39827e;background:#123844;color:#8ce0d3}
+}
+.primary-nav a:focus-visible,.menu-toggle:focus-visible{outline:3px solid #f2a84f;outline-offset:3px}
+@media(max-width:700px){
+  .case-study-table-wrap{max-width:100%;overscroll-behavior-x:contain}
+  .case-study-data-table th{padding:9px 8px;font-size:12px;line-height:1.45}
+  .case-study-data-table td{padding:9px 8px;font-size:13px;line-height:1.6}
+}
+@media(max-width:360px){
+  .container,.narrow-container{width:calc(100% - 28px)}
+  .brand{gap:8px}
+  .brand-copy strong{font-size:13px}
+  .brand-copy small{max-width:calc(100vw - 116px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hero h1{font-size:clamp(36px,11vw,40px)}
+}
+@media(forced-colors:active){
+  .site-header,.primary-nav{background:Canvas;color:CanvasText;border-color:CanvasText}
+  .primary-nav a{color:LinkText;text-decoration:underline;text-underline-offset:3px}
+  .primary-nav a:hover,.primary-nav a.active{color:Highlight}
+  .primary-nav .language-link{background:ButtonFace;color:ButtonText;border-color:ButtonText}
+  .menu-toggle{border:1px solid ButtonText}
+  .menu-toggle>span:not(.sr-only){background:ButtonText}
+  .primary-nav a:focus-visible,.menu-toggle:focus-visible{outline-color:Highlight}
+}

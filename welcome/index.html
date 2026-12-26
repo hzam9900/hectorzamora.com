@@ -3,113 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,follow">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta http-equiv="refresh" content="0;url=https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;list=RDdQw4w9WgXcQ&amp;start_radio=1">
 <title>Welcome · Héctor Zamora</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<meta name="description" content="A flexible welcome page from Héctor Zamora.">
-<link rel="canonical" href="https://hectorzamora.com/welcome/">
-<style>
-:root{color-scheme:light;--ink:#102b37;--teal:#43cdbb;--paper:#f4f6f1;--muted:#61717a;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
-header{width:min(880px,100%);margin:0 auto;padding:24px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dbe2dc}
-.brand{display:inline-flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;font-weight:750}
-.mark{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--teal);font-size:13px}
-header small{font-size:12px;color:var(--muted);letter-spacing:.04em}
-main{width:min(880px,100%);margin:auto;padding:64px 28px 76px}
-.eyebrow{margin:0 0 18px;color:#188f83;font-size:12px;font-weight:750;letter-spacing:.16em;text-transform:uppercase}
-h1{max-width:760px;margin:0 0 20px;font-size:clamp(42px,8vw,80px);line-height:.98;letter-spacing:-.065em}
-.lead{max-width:650px;margin:0;color:#52646c;font-size:clamp(18px,2.4vw,23px);line-height:1.55}
-.status{margin:22px 0 0;color:#52646c;font-size:14px;line-height:1.6}
-.actions{display:flex;flex-wrap:wrap;gap:14px;margin:30px 0 54px}
-.button{display:inline-flex;align-items:center;gap:11px;padding:14px 19px;border:1px solid var(--ink);border-radius:5px;text-decoration:none;font-weight:700}
-.button-primary{background:var(--ink);color:white}
-.button-secondary{background:transparent;color:var(--ink)}
-.next{padding:27px 30px;background:#fff;border-left:4px solid var(--teal);box-shadow:0 12px 36px #102b370b}
-.next h2{margin:0 0 10px;font-size:clamp(24px,4vw,34px);letter-spacing:-.04em}
-.next p{max-width:670px;margin:0 0 20px;color:var(--muted);line-height:1.7}
-.next-links{display:flex;flex-wrap:wrap;gap:18px}
-.next-links a{color:#127f74;font-weight:700;text-underline-offset:4px}
-footer{padding:18px 28px 28px;text-align:center;color:var(--muted);font-size:12px}
-@media(max-width:560px){header{padding:18px 20px}main{padding:46px 20px 54px}.next{padding:22px}}
-</style>
 </head>
 <body>
-<header><a class="brand" href="/" aria-label="Héctor Zamora home"><span class="mark">HZ</span><span>Héctor Zamora</span></a><small>A quick detour</small></header>
-<main id="welcome-content" aria-live="polite"></main>
-<footer>Héctor Zamora · Nicaragua and Central America</footer>
-<script src="/welcome/config.js"></script>
-<script>
-(() => {
-  const config = window.WELCOME_CONFIG || {};
-  const root = document.getElementById("welcome-content");
-  const make = (tag, text, className) => {
-    const el = document.createElement(tag);
-    el.textContent = text || "";
-    if (className) el.className = className;
-    return el;
-  };
-  if (config.mode === "html") {
-    root.innerHTML = config.customHtml || "";
-    return;
-  }
-  root.append(make("p", config.eyebrow || "WELCOME", "eyebrow"));
-  root.append(make("h1", config.title || "Welcome."));
-  root.append(make("p", config.message || "", "lead"));
-  const status = make("p", "", "status");
-  status.setAttribute("role", "status");
-  root.append(status);
-  const actions = make("div", "", "actions");
-  root.append(actions);
-  const addLink = (label, href, primary = false) => {
-    const link = document.createElement("a");
-    link.className = "button " + (primary ? "button-primary" : "button-secondary");
-    link.href = href;
-    link.textContent = label;
-    actions.append(link);
-    return link;
-  };
-  let timer;
-  if (config.mode === "redirect" && config.redirectUrl) {
-    let destination;
-    try {
-      destination = new URL(config.redirectUrl, window.location.href);
-      if (!["http:", "https:"].includes(destination.protocol)) throw new Error("Unsupported URL");
-    } catch {
-      status.textContent = "The redirect destination is not a valid web address.";
-      destination = null;
-    }
-    if (destination) {
-      addLink(config.buttonLabel || "Continue", destination.href, true).target = "_blank";
-      if (new URLSearchParams(window.location.search).get("preview") === "1") {
-        status.textContent = "Preview mode is on. The automatic redirect is paused.";
-      } else {
-        status.textContent = "Redirecting in a moment. Use the links below if you want to stay on this site.";
-        timer = window.setTimeout(() => window.location.replace(destination.href), Math.max(0, Number(config.redirectDelayMs) || 0));
-      }
-    }
-  } else if (config.mode === "message") {
-    status.textContent = "";
-    if (config.buttonUrl) addLink(config.buttonLabel || "Learn more", config.buttonUrl, true);
-  } else {
-    status.textContent = "Set mode to redirect, message, or html in /welcome/config.js.";
-  }
-  if (config.mode !== "html") {
-    const next = document.createElement("section");
-    next.className = "next";
-    next.append(make("h2", "Explore the website"));
-    next.append(make("p", "Learn how I help organizations prepare for disruption and protect essential operations."));
-    const links = make("div", "", "next-links");
-    for (const [label, href] of [["Home", "/"], ["Services", "/services.html"], ["Contact", "/contact.html"]]) {
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = label + " →";
-      if (timer) link.addEventListener("click", () => window.clearTimeout(timer));
-      links.append(link);
-    }
-    next.append(links);
-    root.append(next);
-  }
-})();
-</script>
+<p>Opening the YouTube video. If it does not open automatically, <a rel="noopener noreferrer" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ&amp;list=RDdQw4w9WgXcQ&amp;start_radio=1">continue to the video</a>.</p>
 </body>
 </html>

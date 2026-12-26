@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity Monitor · Héctor Zamora</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<meta name="description" content="About the personal Opportunity Monitor, its eligible job regions and how it handles public listings.">
+<link rel="stylesheet" href="/opportunity-monitor/monitor.css">
+</head>
+<body>
+<header><nav aria-label="Site navigation"><a href="../">Héctor Zamora</a><span>Personal tools</span></nav></header>
+<main>
+<div class="hero"><div class="eyebrow">About this tool</div><h1>Opportunity Monitor</h1>
+<p class="lead">A personal job-search aid for Nicaragua-based opportunities and fully remote roles open to candidates in Latin America.</p></div>
+
+<section><h2>What it is</h2>
+<p>The Opportunity Monitor is a single-user tool that helps me review relevant openings without manually checking every source. It is not a recruitment service or a public job board.</p></section>
+
+<section><h2>What it does</h2><ul>
+<li>Reads configured public job feeds, including selected Greenhouse career boards and, when enabled, ReliefWeb listings.</li>
+<li>Reviews Nicaragua-based roles and fully remote roles whose listings explicitly accept candidates based in Latin America.</li>
+<li>Leaves out generic remote listings with no eligible geography and postings restricted to other regions.</li>
+<li>Compares eligible roles with my experience, skills and project background to produce an estimated fit score for human review.</li>
+<li>Runs on a daily schedule, with an option to start a review manually. It does not sign in to employer accounts, bypass access controls or submit applications.</li>
+</ul>
+<p>Location and match results are screening signals, not confirmation of work authorization or employment eligibility. I verify the work arrangement, country eligibility and deadlines with each employer.</p></section>
+
+<section><h2>What it keeps</h2>
+<p>The private review report contains the posting title, employer, link, location category, estimated match scores and related skills. It does not republish job descriptions or make the report public. GitHub Actions keeps each report artifact for 14 days.</p>
+<p>AI scoring is off by default. If I choose to enable it for a manual review, the monitor sends a compact career profile and the job-posting text to the configured OpenRouter service for an additional assessment.</p></section>
+
+<section><h2>How it identifies itself</h2>
+<p>Requests to supported feeds identify the tool with this user-agent name where the source allows it:</p>
+<div class="note"><code>NicaraguaOpportunityMonitor/1.0</code></div>
+<p>The monitor reads public feeds only and spaces its checks between configured sources.</p></section>
+
+<section><h2>Contact</h2>
+<p>If you manage a source and have a question about a request, please contact me through my <a href="../contact.html">contact page</a>.</p></section>
+</main>
+<footer>Opportunity Monitor · Personal project · Héctor Zamora</footer>
+</body></html>

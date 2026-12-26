@@ -289,3 +289,19 @@ body{background-color:#edf2ef;background-image:linear-gradient(rgba(10,50,62,.03
   .project-stats{grid-template-columns:1fr;gap:16px}
   .project-stats>div{align-items:flex-start;text-align:left}
 }
+
+
+/* Responsive milestone deliverables on the Services pages */
+.deliverables-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.deliverable-card{min-width:0;padding:24px;background:#fff;border:1px solid #d9e6dc;border-top:3px solid var(--teal);border-radius:4px;box-shadow:0 8px 24px rgba(16,43,55,.04)}
+.deliverable-card-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.deliverable-card .product-category-number{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;border-radius:50%;background:#eaf2ec;color:var(--teal-dark);font-size:14px;font-weight:700}
+.deliverable-card>.eyebrow{margin:0 0 9px;font-size:10px;letter-spacing:.12em;color:var(--teal-dark)}
+.deliverable-card h3{margin:0 0 12px;color:var(--ink);font-size:23px;line-height:1.25}
+.deliverable-card>p:not(.eyebrow):not(.deliverable-timing){margin:0;color:#4d6269;font-size:15px;line-height:1.65}
+.deliverable-list{margin:15px 0 0;padding-left:20px;color:#29444d}
+.deliverable-list li{padding:0 0 8px;font-size:14px;line-height:1.55}
+.deliverable-list li::marker{color:var(--teal-dark)}
+.deliverable-timing{margin:16px 0 0;padding-top:13px;border-top:1px solid #e2ebe5;color:#29444d;font-size:13px;line-height:1.55}
+.delivery-context{margin-top:24px}
+@media(max-width:760px){.deliverables-grid{grid-template-columns:1fr;gap:14px}.deliverable-card{padding:19px}.deliverable-card-header{align-items:flex-start}}

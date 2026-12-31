@@ -58,29 +58,96 @@ document.addEventListener('DOMContentLoaded', () => {
     image.addEventListener('error', () => { image.hidden = true; }, { once: true });
     if (image.complete && image.naturalWidth === 0) image.hidden = true;
   });
-  const form = document.querySelector('#contact-form');
+    const form = document.querySelector('#contact-form');
   if (form) {
-    form.addEventListener('submit', (event) => {
+    const CONTACT_ENDPOINT = 'https://contact-api.hectorzamora.com';
+    const status = document.querySelector('#form-status');
+    const button = form.querySelector('button[type="submit"]');
+    const es = document.documentElement.lang === 'es';
+
+    form.dataset.endpoint = CONTACT_ENDPOINT;
+
+    const intro = form.closest('.contact-form-wrap')?.querySelector('.form-intro');
+    if (intro) {
+      intro.textContent = es
+        ? 'Su mensaje se envía de forma segura al buzón de contacto del proyecto. Este sitio no almacena las consultas.'
+        : 'Your message is sent securely to the project contact mailbox. This site does not store submissions.';
+    }
+
+    const trap = document.createElement('div');
+    trap.className = 'form-trap';
+    trap.style.cssText = 'position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden;';
+    trap.setAttribute('aria-hidden', 'true');
+    trap.innerHTML = '<label for="contact-website">Leave this field empty</label><input id="contact-website" name="website" tabindex="-1" autocomplete="off">';
+    form.prepend(trap);
+
+    const locale = document.createElement('input');
+    locale.type = 'hidden';
+    locale.name = 'locale';
+    locale.value = es ? 'es' : 'en';
+    form.prepend(locale);
+
+    const messages = es ? {
+      sending: 'Enviando su consulta…',
+      success: 'Gracias. Su consulta fue enviada correctamente.',
+      failure: 'No se pudo enviar su consulta. Inténtelo de nuevo más tarde.',
+      config: 'El formulario no está disponible en este momento. Inténtelo más tarde.'
+    } : {
+      sending: 'Sending your enquiry…',
+      success: 'Thank you. Your enquiry was sent successfully.',
+      failure: 'Your enquiry could not be sent. Please try again later.',
+      config: 'The enquiry form is unavailable right now. Please try again later.'
+    };
+
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const recipient = (form.dataset.email || '').trim();
-      const status = document.querySelector('#form-status');
-      const es = document.documentElement.lang === 'es';
-      if (!recipient || !recipient.includes('@')) {
-        status.textContent = es ? 'El formulario de contacto no está disponible en este momento. Inténtelo más tarde.' : 'The enquiry form is not available right now. Please try again later.';
+      if (!form.reportValidity()) return;
+
+      const endpoint = (form.dataset.endpoint || '').trim();
+      if (!endpoint) {
+        if (status) {
+          status.textContent = messages.config;
+          status.dataset.state = 'error';
+        }
         return;
       }
-      const data = new FormData(form);
-      const subject = `${es ? 'Consulta desde hectorzamora.com' : 'Inquiry from hectorzamora.com'}: ${data.get('topic')}`;
-      const message = [
-        `${es ? 'Nombre' : 'Name'}: ${data.get('name')}`,
-        `${es ? 'Organización' : 'Organization'}: ${data.get('org') || (es ? 'No indicada' : 'Not provided')}`,
-        `${es ? 'Correo de respuesta' : 'Reply email'}: ${data.get('email')}`,
-        `${es ? 'Tema' : 'Topic'}: ${data.get('topic')}`,
-        '', `${es ? 'Mensaje' : 'Message'}:`, data.get('message')
-      ].join('\n');
-      const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
-      status.textContent = es ? 'Se abrirá su aplicación de correo para que revise y envíe el mensaje.' : 'Your email application will open so you can review and send the message.';
-      window.location.href = mailto;
+
+      if (button?.disabled) return;
+      if (button) {
+        button.disabled = true;
+        button.setAttribute('aria-busy', 'true');
+      }
+      if (status) {
+        status.textContent = messages.sending;
+        status.dataset.state = 'sending';
+      }
+
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error('Submission failed');
+
+        if (status) {
+          status.textContent = messages.success;
+          status.dataset.state = 'success';
+        }
+        form.reset();
+        locale.value = es ? 'es' : 'en';
+      } catch (_error) {
+        if (status) {
+          status.textContent = messages.failure;
+          status.dataset.state = 'error';
+        }
+      } finally {
+        if (button) {
+          button.disabled = false;
+          button.removeAttribute('aria-busy');
+        }
+      }
     });
   }
 });

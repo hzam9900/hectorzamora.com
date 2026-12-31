@@ -1,0 +1,14 @@
+name = "hectorzamora-contact"
+main = "contact-worker.js"
+compatibility_date = "2026-12-31"
+
+[vars]
+ALLOWED_ORIGINS = "https://hectorzamora.com,https://www.hectorzamora.com"
+
+[[ratelimits]]
+name = "CONTACT_RATE_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 5
+  period = 60

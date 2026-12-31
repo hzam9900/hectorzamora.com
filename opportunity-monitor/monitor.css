@@ -11,3 +11,6 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:.88em;overflow-wrap:a
 .note{background:#e8eee4;border-left:3px solid #46745b;padding:15px 20px;margin-top:14px}
 footer{padding-top:22px;padding-bottom:35px;font-size:13px;color:#53665c}
 @media(max-width:500px){.hero{padding-top:35px}nav span{display:none}}
+
+/* === ACCESSIBILITY TYPOGRAPHY UPGRADE === */
+html{font-size:clamp(18px,1.15vw + 13px,20px)}body{font-size:1rem;line-height:1.7}nav{height:auto;min-height:68px;padding-block:12px}nav a{font-size:.95rem}nav span{font-size:.85rem}.eyebrow{font-size:.82rem}h2{font-size:clamp(1.35rem,2vw,1.65rem)}p,li,.note{font-size:1rem;line-height:1.75}code{font-size:.9rem}footer{font-size:.88rem;line-height:1.6}

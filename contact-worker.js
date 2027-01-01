@@ -1,55 +1,51 @@
-const MAX_BODY_BYTES = 8_192;
-const MAX_FIELDS = { name: 100, org: 120, email: 254, message: 5_000 };
+const MAX_BODY_BYTES = 16_896;
+const MAX_FIELDS = { name: 100, org: 120, email: 254, phoneCode: 12, phone: 20, message: 5_000 };
 const TOPICS = new Set([
   'GIS hazard mapping', 'Business risk assessment', 'Emergency response planning',
   'Business continuity planning', 'Training and exercises', 'Climate and systemic risk', 'Other',
-  'Mapeo GIS de amenazas', 'Evaluación del riesgo empresarial',
-  'Planificación de respuesta a emergencias', 'Planificación de continuidad empresarial',
-  'Capacitación y simulacros', 'Riesgo climático y sistémico', 'Otro',
+  'Mapeo GIS de amenazas', 'Evaluacion del riesgo empresarial', 'Evaluaci\u00f3n del riesgo empresarial',
+  'Planificacion de respuesta a emergencias', 'Planificaci\u00f3n de respuesta a emergencias',
+  'Planificacion de continuidad empresarial', 'Planificaci\u00f3n de continuidad empresarial',
+  'Capacitacion y simulacros', 'Capacitaci\u00f3n y simulacros',
+  'Riesgo climatico y sistemico', 'Riesgo clim\u00e1tico y sist\u00e9mico', 'Otro',
 ]);
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function json(data, status, headers = {}) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers },
-  });
-}
-
-function corsHeaders(origin, allowed) {
-  if (!origin || !allowed.has(origin)) return null;
-  return {
-    'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Max-Age': '600',
-    Vary: 'Origin',
-  };
-}
-
-const clean = (value) => typeof value === 'string' ? value.trim() : '';
-
-function escapeHtml(value) {
-  return value.replace(/[&<>"']/g, (char) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[char]);
-}
-
-function validate(payload) {
-  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
-  const allowedFields = ['name', 'org', 'email', 'topic', 'message', 'locale', 'website'];
-  if (Object.keys(payload).some((key) => !allowedFields.includes(key))) return null;
-  if (clean(payload.website)) return { spam: true };
-  const submission = {
-    name: clean(payload.name), org: clean(payload.org), email: clean(payload.email),
-    topic: clean(payload.topic), message: clean(payload.message), locale: payload.locale,
-  };
-  if (!submission.name || submission.name.length > MAX_FIELDS.name || /[\r\n]/.test(submission.name)) return null;
-  if (submission.org.length > MAX_FIELDS.org || /[\r\n]/.test(submission.org)) return null;
-  if (!submission.email || submission.email.length > MAX_FIELDS.email || !EMAIL_RE.test(submission.email) || /[\r\n]/.test(submission.email)) return null;
-  if (!TOPICS.has(submission.topic) || !submission.message || submission.message.length > MAX_FIELDS.message) return null;
-  if (submission.locale !== 'en' && submission.locale !== 'es') return null;
-  return submission;
+const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\.[^\s@]+$/;
+const PHONE_CODE_RE = /^\+[0-9]{1,4}(-[0-9]{1,4})?$/;
+const clean = v => typeof v === 'string' ? v.trim() : '';
+const json = (d, s, h = {}) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...h } });
+const corsHeaders = (o, al) => (!o || !al.has(o)) ? null : {
+	 'Access-Control-Allow-Origin': o,
+	 'Access-Control-Allow-Methods': 'POST, OPTIONS',
+	 'Access-Control-Allow-Headers': 'Content-Type',
+	 'Access-Control-Max-Age': '600',
+	 Vary: 'Origin',
+};
+const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({
+	 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[c]);
+const formatWaLink = p => {
+	 const d = String(p || '').replace(/\D/g, '');
+	 return d.length >= 7 && d.length <= 15 ? 'https://wa.me/' + d : '';
+};
+function validate(p) {
+	  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+	  const okKeys = ['name','org','email','phoneCode','phone','topic','message','locale','website'];
+	  if (Object.keys(p).some(k => !okKeys.includes(k))) return null;
+	  if (clean(p.website)) return { spam: true };
+	  const pc = clean(p.phoneCode) || '+505', pd = clean(p.phone).replace(/\D/g, '');
+	  if (pd && (!PHONE_CODE_RE.test(pc) || pd.length < 6 || pd.length > 15)) return null;
+	  const fullPhone = pd ? pc + ' ' + pd : '';
+	  const sub = {
+	    name: clean(p.name), org: clean(p.org), email: clean(p.email),
+	    phone: fullPhone, waLink: formatWaLink(fullPhone),
+	    topic: clean(p.topic), message: clean(p.message), locale: p.locale,
+	  };
+	  if (!sub.name || sub.name.length > MAX_FIELDS.name || /[\r\n]/.test(sub.name)) return null;
+	  if (sub.org.length > MAX_FIELDS.org || /[\r\n]/.test(sub.org)) return null;
+	  if (!sub.email || sub.email.length > MAX_FIELDS.email || !EMAIL_RE.test(sub.email) || /[\r\n]/.test(sub.email)) return null;
+	  if (!TOPICS.has(sub.topic) || !sub.message || sub.message.length > MAX_FIELDS.message) return null;
+	  if (sub.locale !== 'en' && sub.locale !== 'es') return null;
+	  return sub;
 }
 
 async function readJsonLimited(request) {
@@ -76,68 +72,124 @@ async function readJsonLimited(request) {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+async function sendEmail(env, { replyTo, subject, text, html }) {
+  if (!env.RESEND_API_KEY)return false;
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'H\u00e9ctor Zamora Contact <contact@updates.hectorzamora.com>',
+      to: ['form@hectorzamora.com'],
+      ...(replyTo ? { reply_to: replyTo } : {}),
+      subject,
+      text,
+      html,
+      open_tracking: false,
+      click_tracking: false,
+    }),
+  });
+  return response.ok;
+}
+
+const SYSTEM_PROMPT = [
+  'You are the intake and pre-consultation assistant for Hector Zamora (https://hectorzamora.com), a boutique business risk management, disaster preparedness, GIS hazard mapping, and business continuity consultancy based in Managua, Nicaragua serving Central America and The Americas.',
+  'Services: 1) Business Continuity Planning (BCP), 2) Business Risk Assessment, 3) GIS Natural Hazard Mapping, 4) Emergency Response Planning, 5) Staff Training and Exercises.',
+  'Capacity policy: Hector maintains a strict cap of 5 active client engagements per month to ensure executive-level quality.',
+  'Goals:',
+  '- Reply concisely, warmly, and professionally (2 to 4 short sentences) in the user language (English or Spanish).',
+  '- Guide the prospect through 4 qualification details before generating a priority reply request for Hector:',
+  '  1. Preferred service',
+  '  2. Urgency / timeline (e.g., urgent audit/disruption within 1-2 weeks, planned within 1-2 months, or exploratory)',
+  '  3. Company name and location (city/country)',
+  '  4. Contact name and email or WhatsApp phone number so Hector can reply',
+  '- Set summaryReady to true ONLY once you have collected service, urgency, and at least an email or phone number (and have not already submitted it).',
+  '- Priority rules: P1 URGENT = active disruption, imminent audit, or regulatory deadline within 14 days. P2 HIGH = clear project scope starting in 15-60 days. P3 STANDARD = exploratory or 60+ days.',
+  '- Return ONLY valid JSON matching: {"reply":"string","quickReplies":["chip1","chip2"],"summaryReady":boolean,"priority":"P1 URGENT | P2 HIGH | P3 STANDARD","service":"string","urgency":"string","location":"string","contactName":"string","contactEmail":"string","contactPhone":"string","notes":"string"}'
+].join('\n');
+
+async function runTriageEngine(env, messages, locale = 'en') {
+  if (!env.GEMINI_API_KEY) throw new Error('missing-gemini-key');
+  const contents = messages.slice(-12).map((m) => ({
+    role: m.role === 'assistant' ? 'model' : 'user',
+    parts: [{ text: String(m.content || '').slice(0, 1500) }],
+  }));
+  const res = await fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + env.GEMINI_API_KEY,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT + '\nUser page language: ' + (locale === 'es' ? 'Spanish' : 'English') }] },
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: 'application/json',
+        },
+      }),
+    }
+  );
+  if (!res.ok) throw new Error('gemini-failed');
+  const data = await res.json();
+  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+  return JSON.parse(raw);
+}
+
 export default {
   async fetch(request, env) {
+    const url = new URL(request.url);
     const origin = request.headers.get('Origin');
-    const allowed = new Set((env.ALLOWED_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean));
+    const allowed = new Set((env.ALLOWED_ORIGINS || '').split(',').map(v => v.trim()).filter(Boolean));
     const cors = corsHeaders(origin, allowed);
-    if (request.method === 'OPTIONS') {
-      if (!cors) return new Response(null, { status: 403 });
-      return new Response(null, { status: 204, headers: cors });
-    }
+    if (request.method === 'OPTIONS') return cors ? new Response(null, { status: 204, headers: cors }) : new Response(null, { status: 403 });
     if (!cors) return json({ error: 'Request not allowed.' }, 403);
     if (request.method !== 'POST') return json({ error: 'Method not allowed.' }, 405, { ...cors, Allow: 'POST, OPTIONS' });
     if (!(request.headers.get('Content-Type') || '').toLowerCase().startsWith('application/json')) {
-      return json({ error: 'Invalid request.' }, 415, cors);
+	  return json({ error: 'Invalid request.' }, 415, cors);
     }
-    const declaredSize = Number(request.headers.get('Content-Length') || 0);
-    if (declaredSize > MAX_BODY_BYTES) return json({ error: 'Request is too large.' }, 413, cors);
     let body;
     try {
       body = await readJsonLimited(request);
     } catch (error) {
-      if (error.message === 'too-large') return json({ error: 'Request is too large.' }, 413, cors);
-      return json({ error: 'Invalid request.' }, 400, cors);
+      return json({ error: error.message === 'too-large' ? 'Request is too large.' : 'Invalid request.' }, error.message === 'too-large' ? 413 : 400, cors);
     }
-    const submission = validate(body);
-    if (submission?.spam) return json({ ok: true }, 200, cors);
-    if (!submission) return json({ error: 'Please check the submitted fields.' }, 400, cors);
     try {
       const clientKey = request.headers.get('CF-Connecting-IP') || 'unknown-client';
       const { success } = await env.CONTACT_RATE_LIMITER.limit({ key: clientKey });
       if (!success) return json({ error: 'Too many requests. Please try again later.' }, 429, cors);
     } catch {
-      return json({ error: 'The form is temporarily unavailable.' }, 503, cors);
+      return json({ error: 'Service temporarily unavailable.' }, 503, cors);
     }
-    if (!env.RESEND_API_KEY) return json({ error: 'The form is temporarily unavailable.' }, 503, cors);
-
-    const subject = submission.locale === 'es'
-      ? `Consulta desde hectorzamora.com: ${submission.topic}`
-      : `Inquiry from hectorzamora.com: ${submission.topic}`;
-    const text = [
-      `Name: ${submission.name}`, `Organization: ${submission.org || '(not provided)'}`,
-      `Reply email: ${submission.email}`, `Topic: ${submission.topic}`, '', 'Message:', submission.message,
-    ].join('\n');
-    const html = `<p><strong>Name:</strong> ${escapeHtml(submission.name)}</p><p><strong>Organization:</strong> ${escapeHtml(submission.org || '(not provided)')}</p><p><strong>Reply email:</strong> ${escapeHtml(submission.email)}</p><p><strong>Topic:</strong> ${escapeHtml(submission.topic)}</p><p><strong>Message:</strong></p><p>${escapeHtml(submission.message).replace(/\n/g, '<br>')}</p>`;
-    try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          from: 'Héctor Zamora Contact <contact@updates.hectorzamora.com>',
-          to: ['form@hectorzamora.com'],
-          reply_to: submission.email,
-          subject,
-          text,
-          html,
-          open_tracking: false,
-          click_tracking: false,
-        }),
-      });
-      if (!response.ok) return json({ error: 'The message could not be sent. Please try again later.' }, 502, cors);
-    } catch {
-      return json({ error: 'The message could not be sent. Please try again later.' }, 502, cors);
+    if (url.pathname === '/chat') {
+      const messages = Array.isArray(body?.messages) ? body.messages : [];
+      const locale = body?.locale === 'es' ? 'es' : 'en';
+      if (!messages.length) return json({ error: 'Message required.' }, 400, cors);
+      try {
+        const ai = await runTriageEngine(env, messages, locale);
+        let submitted = Boolean(body?.alreadySubmitted);
+        if (ai.summaryReady && !submitted) {
+          const prio = ['P1 URGENT', 'P2 HIGH', 'P3 STANDARD'].includes(ai.priority) ? ai.priority : 'P3 STANDARD';
+          const waLink = formatWaLink(ai.contactPhone);
+          const subject = '[' + prio + '] AI Consultation Request (' + locale.toUpperCase() + '): ' + (ai.service || 'General');
+          const transcript = messages.map(m => (m.role === 'assistant' ? 'Assistant' : 'Prospect') + ': ' + m.content).join( '\n');
+          const text = ['Priority: ' + prio, 'Service: ' + (ai.service || 'Not specified'), 'Urgency: ' + (ai.urgency || 'Not specified'), 'Location / Company: ' + (ai.location || 'Not specified'), 'Contact Name: ' + (ai.contactName || 'Not provided'), 'Contact Email: ' + (ai.contactEmail || 'Not provided'), 'Contact Phone: ' + (ai.contactPhone || 'Not provided'), ...(waLink ? ['WhatsApp Direct Chat: ' + waLink ] : []), 'Notes: ' + (ai.notes || 'None'), '', '--- Transcript ---', transcript].join('\n');
+          const html = '<h3>[' + escapeHtml(prio) + '] New AI Consultation Request</h3><p><strong>Service:</strong> ' + escapeHtml(ai.service || 'Not specified') + '</p><p><strong>Urgency:</strong> ' + escapeHtml(ai.urgency || 'Not specified') + '</p><p><strong>Location / Company:</strong> ' + escapeHtml(ai.location || 'Not specified') + '</p><p><strong>Contact Name:</strong> ' + escapeHtml(ai.contactName || 'Not provided') + '</p><p><strong>Contact Email:</strong> ' + escapeHtml(ai.contactEmail || 'Not provided') + '</p><p><strong>Contact Phone:</strong> ' + escapeHtml(ai.contactPhone || 'Not provided') + '</p>' + (waLink ? '<p><strong>WhatsApp Direct Chat:</strong> <a href="' + waLink + '">' + waLink + '</a></p>' : '') + '<p><strong>Notes:</strong> ' + escapeHtml(ai.notes || 'None') + '</p><hr><pre style="white-space:pre-wrap;font-family:sans-serif;">' + escapeHtml(transcript) + '</pre>';
+          const replyEmail = EMAIL_RE.test(ai.contactEmail || '') ? ai.contactEmail.trim() : undefined;
+          if (await sendEmail(env, { replyTo: replyEmail, subject, text, html })) submitted = true;
+        }
+        return json({ reply: ai.reply || (locale === 'es' ? '\u00bfEn qu\u00e9 puedo ayudarle hoy?' : 'How can I help you today?'), quickReplies: Array.isArray(ai.quickReplies) ? ai.quickReplies.slice(0, 4) : [], submitted }, 200, cors);
+      } catch {
+        return json({ error: locale === 'es' ? 'El asistente no est\u00e1 disponible en este momento.' : 'The assistant is temporarily unavailable.' }, 502, cors);
+      }
     }
+    const submission = validate(body);
+    if (submission?.spam) return json({ ok: true }, 200, cors);
+    if (!submission) return json({ error: 'Please check the submitted fields.' }, 400, cors);
+    const subject = submission.locale === 'es' ? 'Consulta desde hectorzamora.com: ' + submission.topic : 'Inquiry from hectorzamora.com: ' + submission.topic;
+    const text = ['Name: ' + submission.name, 'Organization: ' + (submission.org || '(not provided)'), 'Reply email: ' + submission.email, 'Phone / WhatsApp: ' + (submission.phone || '(not provided)'), ...(submission.waLink ? ['WhatsApp Direct Chat: ' + submission.waLink ] : []), 'Topic: ' + submission.topic, '', 'Message:', submission.message].join('\n');
+    const html = '<p><strong>Name:</strong> ' + escapeHtml(submission.name) + '</p><p><strong>Organization:</strong> ' + escapeHtml(submission.org || '(not provided)') + '</p><p><strong>Reply email:</strong> ' + escapeHtml(submission.email) + '</p><p><strong>Phone / WhatsApp:</strong> ' + escapeHtml(submission.phone || '(not provided)') + '</p>' + (submission.waLink ? '<p><strong>WhatsApp Direct Chat:</strong> <a href="' + submission.waLink + '">' + submission.waLink + '</a></p>' : '') +
+      '<p><strong>Topic:</strong> ' + escapeHtml(submission.topic) + '</p><p><strong>Message:</strong></p><p>' + escapeHtml(submission.message).replace(/\n/g, '<br>') + '</p>';
+    const sent = await sendEmail(env, { replyTo: submission.email, subject, text, html });
+    if (!sent) return json({ error: 'The message could not be sent. Please try again later.' }, 502, cors);
     return json({ ok: true }, 200, cors);
   },
 };

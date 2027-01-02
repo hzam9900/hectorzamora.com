@@ -126,7 +126,7 @@ async function runTriageEngine(env, messages, locale = 'en') {
   let lastStatus = 502;
   for (const model of models) {
     const res = await fetch(
-      'https://googleapis.com' + model + ':generateContent?key=' + env.GEMINI_API_KEY,
+      'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + env.GEMINI_API_KEY,
       { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json' }, body: payload }
     );
     if (res.ok) {
@@ -165,7 +165,7 @@ export default {
       const { success } = await env.CONTACT_RATE_LIMITER.limit({ key: clientKey });
       if (!success) return json({ error: 'Too many requests. Please try again later.' }, 429, cors);
     } catch (err) {
-      console.error('Rate limiter error:', err?.message || err);
+      console.error('Rate limiter error:', String(err?.message || err).replace(/key=[^&\s]+/g, "key=REDACTED"));
       return json({ error: 'Service temporarily unavailable.' }, 503, cors);
     }
     if (url.pathname === '/chat') {

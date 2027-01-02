@@ -128,9 +128,13 @@ async function runTriageEngine(env, messages, locale = 'en') {
       }),
     }
   );
-  if (!res.ok) throw new Error('gemini-failed');
+  if (!res.ok) {
+    const errTxt = await res.text().catch(() => '');
+    console.error('Gemini API error:', res.status, errTxt.slice(0, 500));
+    throw new Error('gemini-failed-' + res.status);
+  }
   const data = await res.json();
-  const raw = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+  const raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
   return JSON.parse(raw);
 }
 
@@ -156,7 +160,8 @@ export default {
       const clientKey = request.headers.get('CF-Connecting-IP') || 'unknown-client';
       const { success } = await env.CONTACT_RATE_LIMITER.limit({ key: clientKey });
       if (!success) return json({ error: 'Too many requests. Please try again later.' }, 429, cors);
-    } catch {
+    } catch (err) {
+      console.error('Rate limiter error:', err?.message || err);
       return json({ error: 'Service temporarily unavailable.' }, 503, cors);
     }
     if (url.pathname === '/chat') {
@@ -177,7 +182,8 @@ export default {
           if (await sendEmail(env, { replyTo: replyEmail, subject, text, html })) submitted = true;
         }
         return json({ reply: ai.reply || (locale === 'es' ? '\u00bfEn qu\u00e9 puedo ayudarle hoy?' : 'How can I help you today?'), quickReplies: Array.isArray(ai.quickReplies) ? ai.quickReplies.slice(0, 4) : [], submitted }, 200, cors);
-      } catch {
+      } catch (err) {
+        console.error('Chat handler error:', err?.message || err);
         return json({ error: locale === 'es' ? 'El asistente no est\u00e1 disponible en este momento.' : 'The assistant is temporarily unavailable.' }, 502, cors);
       }
     }

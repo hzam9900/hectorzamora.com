@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (status) { status.textContent = msgs.success; status.dataset.state = 'success'; }
         form.reset(); locale.value = es ? 'es' : 'en';
       } catch {
-        if (status) { status.textContent = msgs.failure; status.faset.state = 'error'; }
+        if (status) { status.textContent = msgs.failure; status.dataset.state = 'error'; }
       } finally {
         if (button) { button.disabled = false; button.removeAttribute('aria-busy'); }
       }

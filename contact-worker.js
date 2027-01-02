@@ -24,7 +24,7 @@ const escapeHtml = v => String(v).replace(/[&<>"']/g, c => ({
 	 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[c]);
 const formatWaLink = p => {
-	 const d = String(p || '').replace(/\D/g, '');
+	 const raw=String(p||'').trim();const m=raw.match(/^(\d{6,15})\s*\+(\d{1,4})$/);const d=(m?m[2]+m[1]:raw).replace(/\D/g,'');
 	 return d.length >= 7 && d.length <= 15 ? 'https://wa.me/' + d : '';
 };
 function validate(p) {
@@ -124,6 +124,7 @@ async function runTriageEngine(env, messages, locale = 'en') {
         generationConfig: {
           temperature: 0.4,
           responseMimeType: 'application/json',
+          thinkingConfig: { thinkingBudget: 0 },
         },
       }),
     }

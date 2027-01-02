@@ -113,30 +113,33 @@ async function runTriageEngine(env, messages, locale = 'en') {
     role: m.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: String(m.content || '').slice(0, 1500) }],
   }));
-  const res = await fetch(
-    'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=' + env.GEMINI_API_KEY,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT + '\nUser page language: ' + (locale === 'es' ? 'Spanish' : 'English') }] },
-        contents,
-        generationConfig: {
-          temperature: 0.4,
-          responseMimeType: 'application/json',
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT + '\nUser page language: ' + (locale === 'es' ? 'Spanish' : 'English') }] },
+    contents,
+    generationConfig: {
+      temperature: 0.4,
+      responseMimeType: 'application/json',
+      thinkingConfig: { thinkingBudget: 0 },
+    },
+  });
+  const models = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  let lastStatus = 502;
+  for (const model of models) {
+    const res = await fetch(
+      'https://googleapis.com' + model + ':generateContent?key=' + env.GEMINI_API_KEY,
+      { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json' }, body: payload }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
+      return JSON.parse(raw);
     }
-  );
-  if (!res.ok) {
+    lastStatus = res.status;
     const errTxt = await res.text().catch(() => '');
-    console.error('Gemini API error:', res.status, errTxt.slice(0, 500));
-    throw new Error('gemini-failed-' + res.status);
+    console.error('Gemini API error (' + model + '):', res.status, errTxt.slice(0, 300));
+    if (res.status !== 503 && res.status !== 429) break;
   }
-  const data = await res.json();
-  const raw = (data.candidates?.[0]?.content?.parts?.[0]?.text || '{}').replace(/^```(?:json)?\s*|\s*```$/g, '').trim();
-  return JSON.parse(raw);
+  throw new Error('gemini-failed-' + lastStatus);
 }
 
 export default {

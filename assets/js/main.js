@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (year) year.textContent = new Date().getFullYear();
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('#primary-nav');
-  const is = document.documentElement.lang === 'es';
+  const es = document.documentElement.lang === 'es';
   if (toggle && nav) {
     const hiddenLabel = toggle.querySelector('.sr-only');
     const mobileNav = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 850px)') : null;
@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = document.querySelector('#form-status');
     const button = form.querySelector('button[type="submit"]');
     const phoneInput = form.querySelector('#phone');
-    if (phoneInput) phoneInput.addEventListener('input', () => { phoneInput.value = phoneInput.value.replace(/\D/g, '').charAt ? phoneInput.value.replace(/\D/g, '').slice(0, 15) : ''; });
+    if (phoneInput) phoneInput.addEventListener('input', () => { phoneInput.value = phoneInput.value.replace(/\D/g, '').slice(0, 15); });
     form.dataset.endpoint = API_BASE;
     const intro = form.closest('.contact-form-wrap')?.querySelector('.form-intro');
     if (intro) intro.textContent = es ? 'Su mensaje se env\u00eda de forma segura al buz\u00f3n de contacto del proyecto. Este sitio no almacena las consultas.' : 'Your message is sent securely to the project contact mailbox. This site does not store submissions.';
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const fab = document.createElement('button');
   fab.type = 'button'; fab.className = 'hz-chat-fab';
-  fab.setAttribute('aria-label', es ? 'Abril asistente de consulta' : 'Open consultation assistant');
+  fab.setAttribute('aria-label', es ? 'Abrir asistente de consulta' : 'Open consultation assistant');
   fab.innerHTML = '<span class="hz-chat-dot" aria-hidden="true"></span><span>' + (es ? 'Consultar' : 'Consult') + '</span>';
   const box = document.createElement('div');
   box.className = 'hz-chat-box'; box.hidden = true;
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
     '<form class="hz-chat-form"><input type="text" maxlength="800" placeholder="' + (es ? 'Escriba su consulta\u2026' : 'Type your question\u2026') + '" required><button type="submit">' + (es ? 'Enviar' : 'Send') + '</button></form>';
   document.body.append(fab, box);
   const log = box.querySelector('.hz-chat-log'), chips = box.querySelector('.hz-chips'), cForm = box.querySelector('.hz-chat-form'), cInput = cForm.querySelector('input'), cBtn = cForm.querySelector('button');
-  const welcome = es ? 'Honela. Soy el asistente de Hector Zamora. \u00bfQu\u00e9 servicio o necesidad de continuidad y gesti\u00f3n del riesgo est\u00e1 evaluando su organizaci\u00f3n?' : 'Hello. I am Hector Zamora\u2019s intake assistant. Which business risk or continuity service are you exploring for your organization?';
+  const welcome = es ? 'Hola. Soy el asistente de Hector Zamora. \u00bfQu\u00e9 servicio o necesidad de continuidad y gesti\u00f3n del riesgo est\u00e1 evaluando su organizaci\u00f3n?' : 'Hello. I am Hector Zamora\u2019s intake assistant. Which business risk or continuity service are you exploring for your organization?';
   const initialChips = es ? ['Plan de continuidad (BCP)', 'Evaluaci\u00f3n del riesgo', 'Mapeo GIS de amenazas', 'Auditor\u00eda / emergencia urgente'] : ['Business Continuity (BCP)', 'Business Risk Assessment', 'GIS Hazard Mapping', 'Urgent audit / disruption'];
   let history = [{ role: 'assistant', content: welcome }], alreadySubmitted = false;
   const addMsg = (role, text) => { const d = document.createElement('div'); d.className = 'hz-msg ' + (role === 'assistant' ? 'hz-msg-bot' : 'hz-msg-user'); d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; };

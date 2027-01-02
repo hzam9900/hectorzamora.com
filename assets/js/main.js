@@ -94,10 +94,10 @@ document.addEventListener('DOMContentLoaded', () => {
     addMsg('user', msg); history.push({ role: 'user', content: msg });
     cInput.value = ''; setChips([]); cBtn.disabled = true;
     try {
-      const res = await fetch(API_BASE + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history, locale: es ? 'es' : 'en', alreadySubmitted }) });
+      const ctrl = new AbortController(); const tmr = setTimeout(() => ctrl.abort(), 25000); const res = await fetch(API_BASE + '/chat', { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history, locale: es ? 'es' : 'en', alreadySubmitted }) }).finally(() => clearTimeout(tmr));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'error');
-      addMsg('assistant', data.reply); history.push({ role: 'assistant', content: data.reply });
+      typing.remove(); addMsg('assistant', data.reply); history.push({ role: 'assistant', content: data.reply });
       setChips(data.quickReplies); if (data.submitted) alreadySubmitted = true;
     } catch {
       addMsg('assistant', es ? 'El asistente no est\u00e1 disponible en este momento. Por favor use el formulario de contacto.' : 'The assistant is temporarily unavailable. Please use the contact form.');
